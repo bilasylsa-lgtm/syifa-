@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Peminjaman Ruangan</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 20px;
+            padding: 30px;
+        }
+
+        /* Form Section */
+        .form-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .form-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.2);
+        }
+
+        .form-group textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 14px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        /* List Section */
+        .list-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .list-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .filter-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .filter-options select,
+        .filter-options input {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            flex: 1;
+        }
+
+        .booking-list {
+            list-style: none;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .booking-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+
+        .booking-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .booking-item h4 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .booking-item p {
+            color: #666;
+            font-size: 14px;
+            margin: 3px 0;
+        }
+
+        .booking-item .room {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            margin-right: 5px;
+        }
+
+        .booking-item .status {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status.active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+
+        .btn-delete:hover {
+            background: #c82333;
+        }
+
+        /* Stats Section */
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            padding: 0 30px 30px 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .stat-card h3 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            opacity: 0.9;
+        }
+
+        /* Footer */
+        .footer {
+            background: #333;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-size: 14px;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            animation: slideIn 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.success {
+            background: #28a745;
+        }
+
+        .notification.error {
+            background: #dc3545;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-section {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏢 Sistem Peminjaman Ruangan</h1>
+            <p>Kelola peminjaman ruangan dengan mudah dan efisien</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Form Peminjaman -->
+            <div class="form-section">
+                <h2>Form Peminjaman Ruangan</h2>
+                <form id="bookingForm">
+                    <div class="form-group">
+                        <label for="nama">Nama Peminjam</label>
+                        <input type="text" id="nama" required placeholder="Masukkan nama lengkap">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ruangan">Pilih Ruangan</label>
+                        <select id="ruangan" required>
+                            <option value="">-- Pilih Ruangan --</option>
+                            <option value="Ruang A">Ruang A (Kapasitas: 20 orang)</option>
+                            <option value="Ruang B">Ruang B (Kapasitas: 30 orang)</option>
+                            <option value="Ruang C">Ruang C (Kapasitas: 15 orang)</option>
+                            <option value="Ruang D">Ruang D (Kapasitas: 25 orang)</option>
+                            <option value="Ruang E">Ruang E (Kapasitas: 40 orang)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tanggal">Tanggal Peminjaman</label>
+                        <input type="date" id="tanggal" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="waktu_mulai">Waktu Mulai</label>
+                        <input type="time" id="waktu_mulai" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="waktu_selesai">Waktu Selesai</label>
+                        <input type="time" id="waktu_selesai" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="keperluan">Keperluan</label>
+                        <textarea id="keperluan" required placeholder="Jelaskan keperluan peminjaman..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-submit">Ajukan Peminjaman</button>
+                </form>
+            </div>
+
+            <!-- Daftar Peminjaman -->
+            <div class="list-section">
+                <h2>Daftar Peminjaman Aktif</h2>
+                
+                <div class="filter-options">
+                    <select id="filterRuangan">
+                        <option value="">Semua Ruangan</option>
+                        <option value="Ruang A">Ruang A</option>
+                        <option value="Ruang B">Ruang B</option>
+                        <option value="Ruang C">Ruang C</option>
+                        <option value="Ruang D">Ruang D</option>
+                        <option value="Ruang E">Ruang E</option>
+                    </select>
+                    <input type="date" id="filterTanggal">
+                </div>
+
+                <ul class="booking-list" id="bookingList">
+                    <!-- Data akan diisi oleh JavaScript -->
+                </ul>
+            </div>
+        </div>
+
+        <!-- Statistik -->
+        <div class="stats-section">
+            <div class="stat-card">
+                <h3 id="totalPeminjaman">0</h3>
+                <p>Total Peminjaman</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="ruanganTersedia">5</h3>
+                <p>Ruangan Tersedia</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="peminjamanHariIni">0</h3>
+                <p>Peminjaman Hari Ini</p>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>&copy; 2024 Sistem Peminjaman Ruangan. All rights reserved.</p>
+        </div>
+    </div>
+
+    <div id="notification" class="notification" style="display: none;"></div>
+
+    <script>
+        // Data peminjaman (disimpan di localStorage)
+        let bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+
+        // Format tanggal untuk input date
+        function formatDateForInput(date) {
+            return date.toISOString().split('T')[0];
+        }
+
+        // Set default tanggal ke hari ini
+        document.getElementById('tanggal').value = formatDateForInput(new Date());
+
+        // Fungsi untuk menampilkan notifikasi
+        function showNotification(message, type) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.style.display = 'block';
+
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        // Fungsi untuk mengecek ketersediaan ruangan
+        function isRoomAvailable(room, date, startTime, endTime, excludeId = null) {
+            return !bookings.some(booking => {
+                if (excludeId && booking.id === excludeId) return false;
+                return booking.ruangan === room && 
+                       booking.tanggal === date &&
+                       ((startTime >= booking.waktu_mulai && startTime < booking.waktu_selesai) ||
+                        (endTime > booking.waktu_mulai && endTime <= booking.waktu_selesai) ||
+                        (startTime <= booking.waktu_mulai && endTime >= booking.waktu_selesai));
+            });
+        }
+
+        // Fungsi untuk menambah peminjaman
+        function addBooking(event) {
+            event.preventDefault();
+
+            const nama = document.getElementById('nama').value;
+            const ruangan = document.getElementById('ruangan').value;
+            const tanggal = document.getElementById('tanggal').value;
+            const waktu_mulai = document.getElementById('waktu_mulai').value;
+            const waktu_selesai = document.getElementById('waktu_selesai').value;
+            const keperluan = document.getElementById('keperluan').value;
+
+            // Validasi
+            if (!nama || !ruangan || !tanggal || !waktu_mulai || !waktu_selesai || !keperluan) {
+                showNotification('Harap isi semua field!', 'error');
+                return;
+            }
+
+            if (waktu_mulai >= waktu_selesai) {
+                showNotification('Waktu selesai harus setelah waktu mulai!', 'error');
+                return;
+            }
+
+            if (!isRoomAvailable(ruangan, tanggal, waktu_mulai, waktu_selesai)) {
+                showNotification('Ruangan sudah dipinjam pada waktu tersebut!', 'error');
+                return;
+            }
+
+            const newBooking = {
+                id: Date.now(),
+                nama,
+                ruangan,
+                tanggal,
+                waktu_mulai,
+                waktu_selesai,
+                keperluan,
+                status: 'Aktif',
+                createdAt: new Date().toISOString()
+            };
+
+            bookings.push(newBooking);
+            localStorage.setItem('bookings', JSON.stringify(bookings));
+
+            document.getElementById('bookingForm').reset();
+            document.getElementById('tanggal').value = formatDateForInput(new Date());
+            
+            displayBookings();
+            updateStats();
+            showNotification('Peminjaman berhasil diajukan!', 'success');
+        }
+
+        // Fungsi untuk menghapus peminjaman
+        function deleteBooking(id) {
+            if (confirm('Apakah Anda yakin ingin membatalkan peminjaman ini?')) {
+                bookings = bookings.filter(booking => booking.id !== id);
+                localStorage.setItem('bookings', JSON.stringify(bookings));
+                displayBookings();
+                updateStats();
+                showNotification('Peminjaman berhasil dibatalkan!', 'success');
+            }
+        }
+
+        // Fungsi untuk menampilkan daftar peminjaman
+        function displayBookings() {
+            const bookingList = document.getElementById('bookingList');
+            const filterRuangan = document.getElementById('filterRuangan').value;
+            const filterTanggal = document.getElementById('filterTanggal').value;
+
+            let filteredBookings = [...bookings];
+
+            if (filterRuangan) {
+                filteredBookings = filteredBookings.filter(booking => booking.ruangan === filterRuangan);
+            }
+
+            if (filterTanggal) {
+                filteredBookings = filteredBookings.filter(booking => booking.tanggal === filterTanggal);
+            }
+
+            // Urutkan berdasarkan tanggal (terbaru)
+            filteredBookings.sort((a, b) => new Date(b.tanggal) - new Date(a.tanggal));
+
+            if (filteredBookings.length === 0) {
+                bookingList.innerHTML = '<li class="booking-item" style="text-align: center;">Tidak ada data peminjaman</li>';
+                return;
+            }
+
+            bookingList.innerHTML = filteredBookings.map(booking => `
+                <li class="booking-item">
+                    <h4>${booking.nama}</h4>
+                    <p><span class="room">${booking.ruangan}</span> <span class="status active">${booking.status}</span></p>
+                    <p><strong>Tanggal:</strong> ${new Date(booking.tanggal).toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                    <p><strong>Waktu:</strong> ${booking.waktu_mulai} - ${booking.waktu_selesai}</p>
+                    <p><strong>Keperluan:</strong> ${booking.keperluan}</p>
+                    <button class="btn-delete" onclick="deleteBooking(${booking.id})">Batalkan Peminjaman</button>
+                </li>
+            `).join('');
+        }
+
+        // Fungsi untuk update statistik
+        function updateStats() {
+            const totalPeminjaman = bookings.length;
+            
+            const today = formatDateForInput(new Date());
+            const peminjamanHariIni = bookings.filter(booking => booking.tanggal === today).length;
+
+            const ruanganTerpakaiHariIni = new Set(
+                bookings.filter(booking => booking.tanggal === today)
+                        .map(booking => booking.ruangan)
+            ).size;
+
+            document.getElementById('totalPeminjaman').textContent = totalPeminjaman;
+            document.getElementById('peminjamanHariIni').textContent = peminjamanHariIni;
+            document.getElementById('ruanganTersedia').textContent = 5 - ruanganTerpakaiHariIni;
+        }
+
+        // Event listeners
+        document.getElementById('bookingForm').addEventListener('submit', addBooking);
+        document.getElementById('filterRuangan').addEventListener('change', displayBookings);
+        document.getElementById('filterTanggal').addEventListener('change', displayBookings);
+
+        // Set default filter tanggal ke hari ini
+        document.getElementById('filterTanggal').value = formatDateForInput(new Date());
+
+        // Inisialisasi tampilan
+        displayBookings();
+        updateStats();
+
+        // Cek peminjaman yang sudah lewat setiap menit
+        setInterval(() => {
+            const now = new Date();
+            const today = formatDateForInput(now);
+            const currentTime = now.toTimeString().slice(0, 5);
+
+            bookings.forEach(booking => {
+                if (booking.tanggal < today || (booking.tanggal === today && booking.waktu_selesai < currentTime)) {
+                    booking.status = 'Selesai';
+                }
+            });
+
+            localStorage.setItem('bookings', JSON.stringify(bookings));
+            displayBookings();
+            updateStats();
+        }, 60000);
+    </script>
+</body>
+</html>
